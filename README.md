@@ -10,6 +10,8 @@
 [![Python](https://img.shields.io/badge/python-3.13-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 
+![Sentinel-AI architecture](./assets/architecture-diagram.png)
+
 ---
 
 ## What it does
@@ -44,6 +46,8 @@ four safety patterns most production agents need:
    both providers fail, when a required env var is missing — the system
    refuses to act rather than acting on bad data. Untrusted output gets
    `Sentinel-Needs-Review` for human review.
+
+![Fallback chain — primary → fallback → keyword last-resort](./assets/fallback-chain.png)
 
 Plus: PII hashing in logs, no `send`/`delete` capability anywhere,
 non-root containers with read-only root filesystems, structured JSON
@@ -131,6 +135,10 @@ curl http://localhost:8097/healthz
 curl -H "X-API-Key: $SENTINEL_API_KEY_PRIMARY" http://localhost:8097/status
 ```
 
+Live `/heartbeat` against the deployed Hetzner instance:
+
+![Heartbeat response showing zero processed and zero injections blocked](./assets/heartbeat-response.png)
+
 ## Configuration
 
 All config via environment variables (or `.env`). See
@@ -162,6 +170,8 @@ pytest --cov=sentinel   # with coverage
 - `bandit -ll` clean (no medium+ security issues)
 - `pip-audit` clean (no known CVEs)
 
+![Coverage report — 93.0% overall](./assets/coverage-report.png)
+
 ## Code quality
 
 ```bash
@@ -179,6 +189,8 @@ Multi-stage Docker (`python:3.13-slim` runtime, non-root user, read-only
 root filesystem). Postgres in a separate container. Service binds to
 `127.0.0.1` only — expose via reverse proxy or Tailscale, not directly to
 the internet.
+
+![App and Postgres containers running healthy on Hetzner](./assets/containers-healthy.png)
 
 See [`docs/RUNBOOK.md`](./docs/RUNBOOK.md) for deploy + rollback +
 restore drill procedures.
