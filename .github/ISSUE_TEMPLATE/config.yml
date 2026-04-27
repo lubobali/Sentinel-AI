@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/lubobali/Sentinel-AI/blob/main/SECURITY.md
+    about: Please do not file public issues for security reports. See SECURITY.md for the private disclosure process.
+  - name: Question or discussion
+    url: https://github.com/lubobali/Sentinel-AI/discussions
+    about: For open-ended questions or design discussion, please use Discussions rather than Issues.

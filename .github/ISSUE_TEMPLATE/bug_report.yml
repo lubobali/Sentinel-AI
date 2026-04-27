@@ -1,0 +1,88 @@
+name: Bug report
+description: Something is misbehaving in Sentinel-AI.
+title: "bug: <short summary>"
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to file a bug. Please complete the
+        sections below — the more reproducible the report, the faster
+        we can fix it.
+
+        **Security issue?** Stop. Do not file here. See [SECURITY.md](../../SECURITY.md).
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `git rev-parse --short HEAD` or the release tag.
+      placeholder: "v0.1.0 or commit cbacd6f"
+    validations:
+      required: true
+
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      description: Output of `python --version`.
+      placeholder: "Python 3.13.1"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: How is Sentinel-AI deployed?
+      options:
+        - Local (uvicorn)
+        - Local (docker compose)
+        - Hetzner / VPS
+        - Other (please describe in "Additional context")
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug. Include any error messages or stack traces (verbatim, in a code block).
+      placeholder: |
+        When I POST /heartbeat with N unread messages, the response shows ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: |
+        Step-by-step instructions, or — even better — a failing test case.
+        If the bug requires real Gmail traffic, describe the message shape (sender, subject, body length) without sharing the actual content.
+      placeholder: |
+        1. Configure ALLOWED_SENDERS=alice@example.com
+        2. Send a message from alice@example.com with subject "test"
+        3. POST /heartbeat
+        4. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Paste structured JSON log lines covering the failure window. Redact sender addresses (we hash them by default — please don't paste raw ones).
+      render: shell
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Anything else that might help — env-var changes, recent dependency upgrades, host OS, etc.

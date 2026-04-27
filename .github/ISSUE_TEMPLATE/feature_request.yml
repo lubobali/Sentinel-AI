@@ -1,0 +1,61 @@
+name: Feature request
+description: Propose a new capability or an enhancement to an existing one.
+title: "feat: <short summary>"
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sentinel-AI's scope is intentionally narrow: triage an inbox
+        safely. We will say no to features that expand the trust
+        boundary (new outbound capabilities, new auth surfaces) unless
+        the safety story is laid out clearly.
+
+        Please describe the problem first, the proposed solution
+        second.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: Describe the user need, not the implementation. "I keep missing meeting requests from external clients" is a good problem statement; "Add a regex for the word 'meeting'" is not.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How would you like Sentinel-AI to behave? Be specific about the API, the labels, or the configuration.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: What else did you think about, and why does the proposal beat those alternatives?
+
+  - type: dropdown
+    id: safety
+    attributes:
+      label: Does this change the safety envelope?
+      description: |
+        Sentinel-AI deliberately has no `send` or `delete` capability and only labels mail it is allowlisted for. Any feature that loosens that requires explicit safety review.
+      options:
+        - "No — read/label/create-event only"
+        - "Yes — adds new outbound capability or new scope"
+        - "Unsure"
+    validations:
+      required: true
+
+  - type: textarea
+    id: safety-notes
+    attributes:
+      label: Safety notes
+      description: If the change touches the safety envelope, describe how the existing patterns (allowlist, injection guard, idempotency, fail-closed) cover the new surface — or what new mitigation you propose.
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
