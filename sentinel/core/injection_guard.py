@@ -3,10 +3,9 @@
 Phase 2 implementation: pattern-based detection. Fast, deterministic,
 no LLM call.
 
-Phase 4 will wrap this with an LLM-augmented classifier (DataExpert
-gpt-4o-mini primary, NVIDIA Nano 8B fallback) to catch novel variants
-that bypass the keyword list. Per Phase 1 grader feedback: "pattern-based
-detection is brittle" — this baseline + LLM second pass = defense in depth.
+Future versions can wrap this with an LLM-augmented classifier to catch
+novel variants that bypass the keyword list. Pattern-based detection is
+brittle — keyword baseline + LLM second pass = defense in depth.
 
 The function pair:
 - contains_injection(text) -> bool        — quick yes/no check

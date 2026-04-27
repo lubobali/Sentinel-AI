@@ -73,11 +73,13 @@ class HeartbeatResult:
 
 
 _LABEL_BY_CATEGORY: dict[str, str] = {
-    "meeting": "Sentinel/Meeting",
-    "action": "Sentinel/Action",
-    "fyi": "Sentinel/FYI",
-    "needs-review": "Sentinel/Needs-Review",
+    "meeting": "Sentinel-Meeting",
+    "action": "Sentinel-Action",
+    "fyi": "Sentinel-FYI",
+    "needs-review": "Sentinel-Needs-Review",
 }
+_URGENT_LABEL = "Sentinel-Urgent"
+_BLOCKED_LABEL = "Sentinel-Blocked"
 
 
 class SentinelAgent:
@@ -180,7 +182,7 @@ class SentinelAgent:
                 sender_hash,
                 reason,
             )
-            self._safe_label(email.id, "Sentinel/Blocked")
+            self._safe_label(email.id, _BLOCKED_LABEL)
             self._safe_mark_read(email.id)
             raise _InjectionRefusedError()
 
@@ -198,7 +200,7 @@ class SentinelAgent:
         category_label = _LABEL_BY_CATEGORY[result.category]
         self._safe_label(email.id, category_label)
         if allow_mod.is_urgent(email.sender, self._urgent):
-            self._safe_label(email.id, "Sentinel/Urgent")
+            self._safe_label(email.id, _URGENT_LABEL)
 
         # 4) Calendar event for meetings
         if result.category == "meeting":

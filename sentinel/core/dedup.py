@@ -9,9 +9,8 @@ Two implementations:
 - PostgresSeenStore (db/store.py) — durable, survives restarts. Used in
   production. Same SeenStore Protocol so they're swappable.
 
-Bounded growth (Phase 1 grader feedback): InMemorySeenStore evicts oldest
-entries when max_size is reached. Default cap is 50,000 — enough for
-months of AWU email volume on a single restart cycle.
+Bounded growth: InMemorySeenStore evicts oldest entries when max_size
+is reached. Default cap is 50,000 — months of personal-inbox volume.
 """
 
 from __future__ import annotations

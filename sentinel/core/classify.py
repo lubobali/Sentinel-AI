@@ -1,7 +1,7 @@
 """Email triage classifier.
 
 The Classifier delegates to an LLM client (Protocol). Real LLM clients
-(DataExpert proxy, NVIDIA NIM) are implemented in Phase 4. Tests here
+(OpenAI-compatible proxy, NVIDIA NIM) are implemented in Phase 4. Tests here
 use scripted fakes — we test the PIPELINE, not LLM output.
 
 Categories (closed set):

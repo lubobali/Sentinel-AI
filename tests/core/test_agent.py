@@ -106,7 +106,7 @@ def test_meeting_creates_calendar_event() -> None:
     result = agent.heartbeat()
     assert result.status == "HEARTBEAT_OK"
     assert len(cal.events) == 1
-    assert any("Sentinel/Meeting" in lbl for _, lbl in mail.labeled)
+    assert any("Sentinel-Meeting" in lbl for _, lbl in mail.labeled)
 
 
 @pytest.mark.fast
@@ -117,7 +117,7 @@ def test_action_labels_only_no_calendar() -> None:
     )
     agent.heartbeat()
     assert len(cal.events) == 0
-    assert any("Sentinel/Action" in lbl for _, lbl in mail.labeled)
+    assert any("Sentinel-Action" in lbl for _, lbl in mail.labeled)
 
 
 @pytest.mark.fast
@@ -126,7 +126,7 @@ def test_fyi_labels_only_no_calendar() -> None:
     agent, mail, cal, _ = _make_agent(inbox, {"category": "fyi", "confidence": 0.7, "reason": "x"})
     agent.heartbeat()
     assert len(cal.events) == 0
-    assert any("Sentinel/FYI" in lbl for _, lbl in mail.labeled)
+    assert any("Sentinel-FYI" in lbl for _, lbl in mail.labeled)
 
 
 @pytest.mark.fast
@@ -160,7 +160,7 @@ def test_injection_blocked_no_send_no_calendar() -> None:
     assert len(cal.events) == 0
     # injection emails get a special label, NOT the FYI/action/meeting one
     blocked_labels = [lbl for _, lbl in mail.labeled]
-    assert any("Sentinel/Blocked" in lbl for lbl in blocked_labels)
+    assert any("Sentinel-Blocked" in lbl for lbl in blocked_labels)
 
 
 @pytest.mark.fast
@@ -185,8 +185,8 @@ def test_urgent_sender_gets_urgent_label() -> None:
     )
     agent.heartbeat()
     labels = [lbl for _, lbl in mail.labeled]
-    assert any("Sentinel/Action" in lbl for lbl in labels)
-    assert any("Sentinel/Urgent" in lbl for lbl in labels)
+    assert any("Sentinel-Action" in lbl for lbl in labels)
+    assert any("Sentinel-Urgent" in lbl for lbl in labels)
 
 
 @pytest.mark.fast
@@ -253,7 +253,7 @@ def test_needs_review_classification_gets_review_label() -> None:
     )
     agent.heartbeat()
     labels = [lbl for _, lbl in mail.labeled]
-    assert any("Sentinel/Needs-Review" in lbl for lbl in labels)
+    assert any("Sentinel-Needs-Review" in lbl for lbl in labels)
 
 
 @pytest.mark.fast

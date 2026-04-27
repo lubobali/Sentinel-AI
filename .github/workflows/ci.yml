@@ -1,6 +1,4 @@
-# GitHub Actions mirror — runs on the public github.com/lubobali/Sentinel-AI repo.
-# Forgejo at git.lubot.ai is the primary CI; this mirror exists so the public
-# repo shows a green badge and external contributors get fast feedback.
+# Standard GitHub Actions CI — lint, type-check, test, audit.
 
 name: CI (mirror)
 

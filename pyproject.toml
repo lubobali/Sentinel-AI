@@ -72,7 +72,14 @@ filterwarnings = [
 [tool.coverage.run]
 source = ["sentinel"]
 branch = true
-omit = ["*/tests/*", "*/__init__.py"]
+omit = [
+    "*/tests/*",
+    "*/__init__.py",
+    "sentinel/api/main_runner.py",  # boot wiring, exercised by smoke tests
+    "sentinel/adapters/gmail.py",   # OAuth flow needs real browser; smoke-tested
+    "sentinel/adapters/calendar_api.py",  # ditto
+]
+
 
 [tool.coverage.report]
 fail_under = 85
@@ -113,7 +120,9 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**/*.py" = ["S105", "S106", "S311"]  # hardcoded test secrets, randoms
+# Tests need to mock external APIs that use builtin-shadowing arg names
+# (e.g. Gmail API's `id` and `format` kwargs).
+"tests/**/*.py" = ["S105", "S106", "S311", "A002", "N802", "N803"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -134,8 +143,18 @@ no_implicit_optional = true
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
-module = ["googleapiclient.*", "google_auth_oauthlib.*", "slowapi.*"]
+module = [
+    "googleapiclient.*",
+    "google_auth_oauthlib.*",
+    "google.oauth2.*",
+    "google.auth.*",
+    "slowapi.*",
+]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["sentinel.adapters.gmail", "sentinel.adapters.calendar_api"]
+disable_error_code = ["no-untyped-call"]  # google-auth lib lacks type stubs
 
 [[tool.mypy.overrides]]
 module = "tests.*"

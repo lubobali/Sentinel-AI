@@ -1,0 +1,65 @@
+# Sentinel-AI production stack.
+# Two containers on a dedicated bridge network. Postgres bound to localhost
+# only (5435). API bound to localhost only (8097) — expose via reverse proxy
+# or VPN, never directly to the internet.
+
+services:
+  sentinel-postgres-prod:
+    image: postgres:16-alpine
+    container_name: sentinel-postgres-prod
+    restart: always
+    environment:
+      POSTGRES_USER: sentinel
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD env required}
+      POSTGRES_DB: sentinel
+    ports:
+      - "127.0.0.1:5435:5432"  # bind localhost only — never expose to internet
+    volumes:
+      - sentinel-pgdata-prod:/var/lib/postgresql/data
+    networks:
+      - sentinel-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sentinel -d sentinel"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  sentinel-ai:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: sentinel-ai:0.1.0
+    container_name: sentinel-ai-prod
+    restart: always
+    depends_on:
+      sentinel-postgres-prod:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://sentinel:${POSTGRES_PASSWORD}@sentinel-postgres-prod:5432/sentinel
+    ports:
+      - "127.0.0.1:8097:8097"  # bind localhost only — Tailscale exposes if needed
+    volumes:
+      # Read-write because OAuth token gets refreshed (rewritten) hourly.
+      # Container is non-root + still has read_only root fs everywhere else.
+      - ./secrets:/app/secrets:rw
+    networks:
+      - sentinel-net
+    read_only: true
+    tmpfs:
+      - /tmp:size=64M
+    healthcheck:
+      test: ["CMD", "/opt/venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8097/healthz', timeout=2)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  sentinel-pgdata-prod:
+    name: sentinel-pgdata-prod
+
+networks:
+  sentinel-net:
+    name: sentinel-net

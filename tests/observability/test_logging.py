@@ -67,10 +67,11 @@ def test_hash_sender_is_16_hex_chars() -> None:
 
 @pytest.mark.fast
 def test_hash_sender_does_not_contain_pii() -> None:
-    addr = "lubobali23@gmail.com"
+    addr = "alice.smith@example.com"
     h = obs_logging.hash_sender(addr)
-    assert "lubobali" not in h.lower()
-    assert "gmail" not in h.lower()
+    assert "alice" not in h.lower()
+    assert "smith" not in h.lower()
+    assert "example" not in h.lower()
 
 
 @pytest.mark.fast
