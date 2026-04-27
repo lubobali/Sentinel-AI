@@ -10,12 +10,27 @@ jobs:
   quality:
     name: Lint, Type-check, Test, Audit
     runs-on: docker
-    # catthehacker/ubuntu:act-22.04 is the Forgejo-standard "GitHub Actions
-    # replica" image — has node (for actions/checkout), git, build tools.
-    # Python is installed via setup-python below to pin 3.13 exactly.
     container:
       image: catthehacker/ubuntu:act-22.04
     timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: sentinel
+          POSTGRES_PASSWORD: sentinel
+          POSTGRES_DB: sentinel
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql+psycopg://sentinel:sentinel@postgres:5432/sentinel
 
     steps:
       - name: Checkout
@@ -40,15 +55,17 @@ jobs:
       - name: Mypy strict
         run: mypy --strict sentinel/
 
-      - name: Pytest (fast)
-        run: pytest -m fast --cov=sentinel --cov-report=xml --cov-report=term-missing
+      - name: Pytest (fast + slow with Postgres)
+        run: pytest --cov=sentinel --cov-report=xml --cov-report=term-missing
 
       - name: pip-audit (dependency CVEs)
         run: pip-audit --strict --desc
 
+      # Forgejo Actions doesn't support upload-artifact@v4 yet (GHES limit).
+      # Pinned to v3 — when Forgejo adds v4 support, bump to v4.
       - name: Upload coverage report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v3
         with:
           name: coverage-report
           path: coverage.xml
