@@ -10,18 +10,21 @@ jobs:
   quality:
     name: Lint, Type-check, Test, Audit
     runs-on: docker
+    # catthehacker/ubuntu:act-22.04 is the Forgejo-standard "GitHub Actions
+    # replica" image — has node (for actions/checkout), git, build tools.
+    # Python is installed via setup-python below to pin 3.13 exactly.
     container:
-      image: python:3.13-slim
+      image: catthehacker/ubuntu:act-22.04
     timeout-minutes: 15
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install system deps
-        run: |
-          apt-get update -qq
-          apt-get install -y --no-install-recommends git build-essential
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
 
       - name: Install project + dev deps
         run: |
