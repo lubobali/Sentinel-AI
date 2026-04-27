@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality:
+    name: Lint, Type-check, Test, Audit
+    runs-on: docker
+    container:
+      image: python:3.13-slim
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install system deps
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends git build-essential
+
+      - name: Install project + dev deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Ruff format check
+        run: ruff format --check .
+
+      - name: Ruff lint
+        run: ruff check .
+
+      - name: Mypy strict
+        run: mypy --strict sentinel/
+
+      - name: Pytest (fast)
+        run: pytest -m fast --cov=sentinel --cov-report=xml --cov-report=term-missing
+
+      - name: pip-audit (dependency CVEs)
+        run: pip-audit --strict --desc
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage.xml
+          retention-days: 14
